@@ -1,12 +1,16 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Heart, X, Sparkles, MapPin } from 'lucide-react'
 import { useAppContext } from '../context/AppContext'
-import { petsData } from '../data/pets'
+import { getPets } from '../services/api'
 
 export default function Matchmaker() {
   const { wishlist, toggleWishlist } = useAppContext()
-  const [cards, setCards] = useState(petsData)
+  const [cards, setCards] = useState([])
+
+  useEffect(() => {
+    getPets().then(data => setCards(data)).catch(err => console.error(err))
+  }, [])
   
   const handleSwipe = (direction, pet) => {
     // direction: 'left' (pass) or 'right' (like)

@@ -1,18 +1,25 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { Search, MapPin, SlidersHorizontal, Heart, Plus, Play, Dog, Cat, Bird, Fish } from 'lucide-react'
 import { useAppContext } from '../context/AppContext'
-import { petsData, categoriesData } from '../data/pets'
+import { categoriesData } from '../data/pets'
+import { getPets } from '../services/api'
 import QuizModal from '../components/QuizModal'
 
 export default function Home() {
   const navigate = useNavigate()
   const { wishlist, toggleWishlist, cart } = useAppContext()
   const [selectedPetForQuiz, setSelectedPetForQuiz] = useState(null)
-  
-  // Mock stories data
-  const stories = petsData.slice(0, 5)
+  const [pets, setPets] = useState([])
+  const [stories, setStories] = useState([])
+
+  useEffect(() => {
+    getPets().then(data => {
+      setPets(data)
+      setStories(data.slice(0, 5))
+    }).catch(err => console.error(err))
+  }, [])
 
   return (
     <>
@@ -116,7 +123,7 @@ export default function Home() {
 
           {/* Pet Feed Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 pb-8">
-            {petsData.map((pet, index) => {
+            {pets.map((pet, index) => {
               const isWishlisted = wishlist.some(item => item.id === pet.id)
               const isInCart = cart.some(item => item.id === pet.id)
               

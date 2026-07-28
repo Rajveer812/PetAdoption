@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from 'react'
 import { motion } from 'framer-motion'
 import { Heart, MessageCircle, Share2, Music, Check, ChevronLeft } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-import { petsData } from '../data/pets'
+import { getPets } from '../services/api'
 import { useAppContext } from '../context/AppContext'
 
 // Using public placeholder videos for demonstration
@@ -15,7 +15,12 @@ export default function Reels() {
   const navigate = useNavigate()
   const { toggleWishlist, wishlist } = useAppContext()
   const [activeVideoIndex, setActiveVideoIndex] = useState(0)
+  const [pets, setPets] = useState([])
   const containerRef = useRef(null)
+
+  useEffect(() => {
+    getPets().then(data => setPets(data)).catch(err => console.error(err))
+  }, [])
 
   const handleScroll = () => {
     if (!containerRef.current) return
@@ -42,7 +47,7 @@ export default function Reels() {
         className="w-full h-full overflow-y-scroll snap-y snap-mandatory hide-scrollbar"
         style={{ scrollBehavior: 'smooth' }}
       >
-        {petsData.map((pet, index) => {
+        {pets.map((pet, index) => {
           const isWishlisted = wishlist.some(item => item.id === pet.id)
           const isActive = index === activeVideoIndex
           const videoSrc = index % 2 === 0 ? videoUrls[0] : videoUrls[1]

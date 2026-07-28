@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate } from 'react-router-dom'
 import { Search as SearchIcon, Filter, X, Heart, Plus } from 'lucide-react'
-import { petsData, categoriesData } from '../data/pets'
+import { categoriesData } from '../data/pets'
+import { getPets } from '../services/api'
 import { useAppContext } from '../context/AppContext'
 
 export default function Search() {
@@ -11,9 +12,14 @@ export default function Search() {
   const [searchQuery, setSearchQuery] = useState('')
   const [selectedCategory, setSelectedCategory] = useState('all')
   const [showFilters, setShowFilters] = useState(false)
+  const [pets, setPets] = useState([])
+
+  useEffect(() => {
+    getPets().then(data => setPets(data)).catch(err => console.error(err))
+  }, [])
 
   // Filter Logic
-  const filteredPets = petsData.filter(pet => {
+  const filteredPets = pets.filter(pet => {
     const matchesSearch = pet.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
                           pet.breed.toLowerCase().includes(searchQuery.toLowerCase())
     const matchesCat = selectedCategory === 'all' || pet.category === selectedCategory

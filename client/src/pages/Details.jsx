@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useNavigate, useParams } from 'react-router-dom'
 import { ChevronLeft, MapPin, Heart, Target, ShoppingCart } from 'lucide-react'
 import { useAppContext } from '../context/AppContext'
-import { petsData } from '../data/pets'
+import { getPetById } from '../services/api'
 import QuizModal from '../components/QuizModal'
 import PetChatbot from '../components/PetChatbot'
 import ModelViewerModal from '../components/ModelViewerModal'
@@ -20,8 +20,16 @@ export default function Details() {
   const [showAR, setShowAR] = useState(false)
   const [showMap, setShowMap] = useState(false)
   const [showSponsor, setShowSponsor] = useState(false)
+  const [pet, setPet] = useState(null)
 
-  const pet = petsData.find(p => p.id === id) || petsData[0]
+  useEffect(() => {
+    getPetById(id).then(data => setPet(data)).catch(err => console.error(err))
+  }, [id])
+
+  if (!pet) {
+    return <div className="w-full h-full flex items-center justify-center text-primary-red font-bold text-xl">Loading Pet Data...</div>
+  }
+
   const isWishlisted = wishlist.some(item => item.id === pet.id)
 
   const playSound = () => {
